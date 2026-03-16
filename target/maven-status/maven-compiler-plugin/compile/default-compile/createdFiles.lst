@@ -1,0 +1,4 @@
+mapper\UserMapper.class
+App.class
+config\MyBatisConfig.class
+model\User.class

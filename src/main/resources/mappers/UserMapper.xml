@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mapper.UserMapper">
+
+    <select id="getAllUsers" parameterType="java.util.Map">
+
+        SELECT SUM(total_count) AS TOTAL_COUNT
+        FROM (
+
+        SELECT COUNT(DISTINCT bnkdsbmtky) AS total_count
+        FROM bnkdsbmtsumm dsumm
+        INNER JOIN VFMINSTR VI
+        ON (VI.VfmInstrKy = dsumm.BNKDSBMTKY)
+        INNER JOIN bnkacct
+        ON (bnkacct.bnkacctky = dsumm.BNKACCTKYCMP)
+        INNER JOIN bnkcustomer
+        ON (bnkcustomer.bnkcustomerky = VI.vfmcustomerky)
+        INNER JOIN bnkcustacct
+        ON (bnkcustacct.bnkacctky = bnkacct.bnkacctky
+        AND bnkcustacct.corcustomerky = bnkcustomer.bnkcustomerky)
+
+        INNER JOIN BNKPmtTmplAcctEntl acctentl1
+        ON (
+        <trim prefix="(" suffix=")" prefixOverrides="OR">
+
+            <if test="includeAchPayments">
+                <if test="isPPDCrEntitled or isPPDDrEntitled">
+                    OR (dsumm.DSBMTTYPECD = 93 AND acctentl1.DSBMTTYPECD = 93
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP
+
+                    <if test="isPPDCrEntitled and isPPDDrEntitled">
+                        AND dsumm.crdrtypecd IN ('C','D','M'))
+                    </if>
+                    <if test="isPPDCrEntitled and !isPPDDrEntitled">
+                        AND ( dsumm.crdrtypecd = 'C' AND dsumm.crdrtypecd != 'D' ) )
+                    </if>
+                    <if test="!isPPDCrEntitled and isPPDDrEntitled">
+                        AND ( dsumm.crdrtypecd != 'C' AND dsumm.crdrtypecd = 'D' ) )
+                    </if>
+                </if>
+                <if test="isCCDCrEntitled or isCCDDrEntitled">
+                    OR (dsumm.DSBMTTYPECD = 98 AND acctentl1.DSBMTTYPECD = 98
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP
+                    <if test="isCCDCrEntitled and isCCDDrEntitled">
+                        AND dsumm.crdrtypecd IN ('C','D','M'))
+                    </if>
+                    <if test="isCCDCrEntitled and !isCCDDrEntitled">
+                        AND ( dsumm.crdrtypecd = 'C' AND dsumm.crdrtypecd != 'D' ) )
+                    </if>
+                    <if test="!isCCDCrEntitled and isCCDDrEntitled">
+                        AND ( dsumm.crdrtypecd != 'C' AND dsumm.crdrtypecd = 'D' ) )
+                    </if>
+                </if>
+
+                <if test="isIATCrEntitled or isIATDrEntitled">
+                    OR (dsumm.DSBMTTYPECD = 100 AND acctentl1.DSBMTTYPECD = 100
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP
+                    <if test="isIATCrEntitled and isIATDrEntitled">
+                        AND dsumm.crdrtypecd IN ('C','D','M'))
+                    </if>
+                    <if test="isIATCrEntitled and !isIATDrEntitled">
+                        AND ( dsumm.crdrtypecd = 'C' AND dsumm.crdrtypecd != 'D' ) )
+                    </if>
+                    <if test="!isIATCrEntitled and isIATDrEntitled">
+                        AND ( dsumm.crdrtypecd != 'C' AND dsumm.crdrtypecd = 'D' ) )
+                    </if>
+                </if>
+
+                <if test="isDOMIATCrEntitled or isDOMIATDrEntitled">
+                    OR (dsumm.DSBMTTYPECD = 101 AND acctentl1.DSBMTTYPECD = 101
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP
+                    <if test="isDOMIATCrEntitled and isDOMIATDrEntitled">
+                        AND dsumm.crdrtypecd IN ('C','D','M'))
+                    </if>
+                    <if test="isDOMIATCrEntitled and !isDOMIATDrEntitled">
+                        AND ( dsumm.crdrtypecd = 'C' AND dsumm.crdrtypecd != 'D' ) )
+                    </if>
+                    <if test="!isDOMIATCrEntitled and isDOMIATDrEntitled">
+                        AND ( dsumm.crdrtypecd != 'C' AND dsumm.crdrtypecd = 'D' ) )
+                    </if>
+                </if>
+
+                <if test="paymentTypes.contains(90)">
+                    OR (dsumm.DSBMTTYPECD = 90 AND acctentl1.DSBMTTYPECD = 90
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(91)">
+                    OR (dsumm.DSBMTTYPECD = 91 AND acctentl1.DSBMTTYPECD = 91
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(94)">
+                    OR (dsumm.DSBMTTYPECD = 94 AND acctentl1.DSBMTTYPECD = 94
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(95)">
+                    OR (dsumm.DSBMTTYPECD = 95 AND acctentl1.DSBMTTYPECD = 95
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(96)">
+                    OR (dsumm.DSBMTTYPECD = 96 AND acctentl1.DSBMTTYPECD = 96
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+            </if>
+
+            <if test="includeWirePayments">
+                <if test="paymentTypes.contains(77)">
+                    OR (dsumm.DSBMTTYPECD = 77 AND acctentl1.DSBMTTYPECD = 77
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(85)">
+                    OR (dsumm.DSBMTTYPECD = 85 AND acctentl1.DSBMTTYPECD = 85
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(81)">
+                    OR (dsumm.DSBMTTYPECD = 81 AND acctentl1.DSBMTTYPECD = 81
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(83)">
+                    OR (dsumm.DSBMTTYPECD = 83 AND acctentl1.DSBMTTYPECD = 83
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(78)">
+                    OR (dsumm.DSBMTTYPECD = 78 AND acctentl1.DSBMTTYPECD = 78
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(82)">
+                    OR (dsumm.DSBMTTYPECD = 82 AND acctentl1.DSBMTTYPECD = 82
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(131)">
+                    OR (dsumm.DSBMTTYPECD = 131 AND acctentl1.DSBMTTYPECD = 131
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(132)">
+                    OR (dsumm.DSBMTTYPECD = 132 AND acctentl1.DSBMTTYPECD = 132
+                    AND acctentl1.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl1.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+            </if>
+
+        </trim>
+        )
+
+        WHERE
+        bnkcustomer.bnkcustomerky = #{customerOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+        AND acctentl1.bnkcustomerky = #{customerOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+        AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+        AND dsumm.UPDATEDTTM <![CDATA[ >= ]]> #{fromDate,jdbcType=TIMESTAMP,typeHandler=com.s1.arch.ibatis.S1DateTypeHandler}
+        AND dsumm.UPDATEDTTM <![CDATA[ <= ]]> #{toDate,jdbcType=TIMESTAMP,typeHandler=com.s1.arch.ibatis.S1DateTypeHandler}
+
+        <if test="includeTransferPayments">
+
+            UNION ALL
+
+            SELECT COUNT(DISTINCT bnkxfersummky) AS total_count
+            FROM bnkxfersumm dsumm
+            INNER JOIN bnkacct
+            ON (bnkacct.bnkacctky = dsumm.bnkacctkyfromacct)
+            INNER JOIN bnkacct bnkacct_target
+            ON (bnkacct_target.bnkacctky = dsumm.bnkacctkytoacct)
+            INNER JOIN bnkcustomer
+            ON (bnkcustomer.bnkcustomerky = dsumm.bnkcustomerky)
+            INNER JOIN bnkcustacct
+            ON (bnkcustacct.bnkacctky = bnkacct.bnkacctky
+            AND bnkcustacct.corcustomerky = bnkcustomer.bnkcustomerky)
+
+            INNER JOIN bnkpmttmplacctentl acctentl1
+            ON (
+            (
+            (acctentl1.bnkacctky = dsumm.bnkacctkyfromacct
+            AND acctentl1.dsbmttypecd = 20067
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler})
+            OR
+            (acctentl1.bnkacctky = dsumm.bnkacctkytoacct
+            AND acctentl1.dsbmttypecd = 20067
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler})
+            )
+            OR
+            (
+            (acctentl1.dsbmttypecd = 20068
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkyfromacct)
+            OR
+            (acctentl1.dsbmttypecd = 20068
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkytoacct)
+            )
+            OR
+            (
+            (acctentl1.dsbmttypecd = 20079
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkyfromacct)
+            OR
+            (acctentl1.dsbmttypecd = 20079
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkytoacct)
+            )
+            OR
+            (
+            (acctentl1.dsbmttypecd = 20080
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkyfromacct)
+            OR
+            (acctentl1.dsbmttypecd = 20080
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkytoacct)
+            )
+            OR
+            (
+            (acctentl1.dsbmttypecd = 20081
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkyfromacct)
+            OR
+            (acctentl1.dsbmttypecd = 20081
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkacctky = dsumm.bnkacctkytoacct)
+            )
+            )
+
+            WHERE
+            bnkcustomer.bnkcustomerky = #{customerOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.bnkcustomerky = #{customerOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl1.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND dsumm.UPDATEDTTM <![CDATA[ >= ]]> #{fromDate,jdbcType=TIMESTAMP,typeHandler=com.s1.arch.ibatis.S1DateTypeHandler}
+            AND dsumm.UPDATEDTTM <![CDATA[ <= ]]> #{toDate,jdbcType=TIMESTAMP,typeHandler=com.s1.arch.ibatis.S1DateTypeHandler}
+            AND dsumm.vfminstrtypecdky IN
+            <foreach collection="transferTypes" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+
+        </if>
+
+        <if test="includeIPPayments">
+
+            UNION ALL
+
+            SELECT COUNT(DISTINCT bnkdsbmtky) AS total_count
+            FROM bnkdsbmtsumm dsumm
+            INNER JOIN VFMINSTR VI
+            ON (VI.VfmInstrKy = dsumm.BNKDSBMTKY)
+            INNER JOIN bnkacct
+            ON (bnkacct.bnkacctky = dsumm.BNKACCTKYCMP)
+            INNER JOIN bnkcustomer
+            ON (bnkcustomer.bnkcustomerky = VI.vfmcustomerky)
+            INNER JOIN bnkcustacct
+            ON (bnkcustacct.bnkacctky = bnkacct.bnkacctky
+            AND bnkcustacct.corcustomerky = bnkcustomer.bnkcustomerky)
+            INNER JOIN BNKGPPMTTMPLACCTENTL acctentl
+            ON (
+            <trim prefix="(" suffix=")" prefixOverrides="OR">
+
+                <if test="paymentTypes.contains(259)">
+                    (dsumm.DSBMTTYPECD = 259
+                    AND acctentl.PAYMENTTYPECDKY = 259
+                    AND acctentl.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(317)">
+                    OR
+                    (dsumm.DSBMTTYPECD = 317
+                    AND acctentl.PAYMENTTYPECDKY = 317
+                    AND acctentl.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+
+                <if test="paymentTypes.contains(318)">
+                    OR
+                    (dsumm.DSBMTTYPECD = 318
+                    AND acctentl.PAYMENTTYPECDKY = 318
+                    AND acctentl.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+                <if test="paymentTypes.contains(319)">
+                    OR
+                    (dsumm.DSBMTTYPECD = 319
+                    AND acctentl.PAYMENTTYPECDKY = 319
+                    AND acctentl.ARCPRINCIPALKY = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+                    AND acctentl.BNKACCTKY = dsumm.BNKACCTKYCMP)
+                </if>
+            </trim>
+            )
+            WHERE
+            bnkcustomer.bnkcustomerky = #{customerOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl.bnkcustomerky = #{customerOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND acctentl.arcprincipalky = #{userPrincipalOid,jdbcType=INTEGER,typeHandler=com.s1.arch.ibatis.ObjectIdTypeHandler}
+            AND dsumm.UPDATEDTTM <![CDATA[ >= ]]> #{fromDate,jdbcType=TIMESTAMP,typeHandler=com.s1.arch.ibatis.S1DateTypeHandler}
+            AND dsumm.UPDATEDTTM <![CDATA[ <= ]]> #{toDate,jdbcType=TIMESTAMP,typeHandler=com.s1.arch.ibatis.S1DateTypeHandler}
+
+        </if>
+
+        ) combined_counts
+
+    </select>
+
+
+</mapper>
