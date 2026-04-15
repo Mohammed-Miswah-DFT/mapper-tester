@@ -6,6 +6,8 @@ import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 
 import java.io.InputStream;
 
+
+//no changes needed on this file it's here to setup the session factory only
 public class MyBatisConfig {
 
     public static SqlSessionFactory getSqlSessionFactory(String dbConfigFile) {

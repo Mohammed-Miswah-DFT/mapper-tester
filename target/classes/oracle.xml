@@ -11,9 +11,9 @@
         <environment id="development">
             <transactionManager type="JDBC"/>
             <dataSource type="POOLED">
-                <property name="driver" value="oracle.jdbc.OracleDriver"/>
-                <!-- Example: service name connection -->
-                <property name="url" value="jdbc:oracle:thin:@//localhost:1521/XE"/>
+                <property name="driver" value="net.sf.log4jdbc.sql.jdbcapi.DriverSpy"/>
+<!--                change this line if you want to run it on qe env instead of local-->
+                <property name="url" value="jdbc:log4jdbc:oracle:thin:@//localhost:1521/XE"/>
 
                 <property name="username" value="sonedba"/>
                 <property name="password" value="sonedba"/>
@@ -22,6 +22,6 @@
     </environments>
 
     <mappers>
-        <mapper resource="mappers/UserMapper.xml"/>
+        <mapper resource="mappers/mapper.xml"/>
     </mappers>
 </configuration>
